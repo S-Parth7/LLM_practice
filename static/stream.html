@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <input id="q" placeholder="Enter topic">
+    <button onclick="go()">Ask</button>
+    <pre id="out"></pre>
+
+    <script>
+        function go() {
+            const out = document.getElementById("out");
+            out.textContent = "";
+
+            fetch(`/research-stream?topic=${encodeURIComponent(q.value)}`)
+                .then(r => {
+                    const reader = r.body.getReader();
+                    const decoder = new TextDecoder();
+                    function read() {
+                        reader.read().then(({ done, value }) => {
+                            if (done) return;
+                            out.textContent += decoder.decode(value);
+                            read();
+                        });
+                    }
+                    read();
+                });
+        }
+    </script>
+</body>
+
+</html>
